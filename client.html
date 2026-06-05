@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Station Display Board</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <header style="text-align: center;">
+            <p class="subtitle" id="current-time">00:00:00</p>
+            <h1>CENTRAL STATION</h1>
+        </header>
+
+        <div class="station-board">
+            <div class="display-header">
+                <span>LIVE ANNOUNCEMENTS</span>
+                <span id="connection-status" style="color: #ff5252;">● DISCONNECTED</span>
+            </div>
+
+            <div id="messages-container">
+                <div class="empty-state">Waiting for signals...</div>
+            </div>
+        </div>
+        
+        <p style="margin-top: 2rem; color: #444; text-align: center; font-family: 'JetBrains Mono'; font-size: 0.8rem;">
+            RECEIVING DATA STREAM FROM SERVER [PORT 3000]
+        </p>
+    </div>
+
+    <script>
+        // Update clock
+        setInterval(() => {
+            document.getElementById('current-time').innerText = new Date().toLocaleTimeString();
+        }, 1000);
+
+        // SSE Connection
+        const eventSource = new EventSource('/api/events');
+        const container = document.getElementById('messages-container');
+        const status = document.getElementById('connection-status');
+
+        eventSource.onopen = () => {
+            status.innerText = '● LIVE CONNECTED';
+            status.style.color = '#00e676';
+        };
+
+        eventSource.onerror = () => {
+            status.innerText = '● CONNECTION LOST';
+            status.style.color = '#ff5252';
+        };
+
+        eventSource.onmessage = (event) => {
+            const data = JSON.parse(event.data);
+            
+            // Remove empty state if present
+            const empty = container.querySelector('.empty-state');
+            if (empty) empty.remove();
+
+            // Create message element
+            const el = document.createElement('div');
+            el.className = 'message-item';
+            el.innerHTML = `
+                <div class="platform-tag">${data.platform} — ${data.timestamp}</div>
+                <div class="message-text">${data.message}</div>
+            `;
+
+            // Insert at the top
+            container.insertBefore(el, container.firstChild);
+
+            // Limit to 5 messages
+            if (container.children.length > 5) {
+                container.removeChild(container.lastChild);
+            }
+
+            // Visual chime (border glow)
+            document.querySelector('.station-board').style.boxShadow = '0 0 30px var(--accent-glow)';
+            setTimeout(() => {
+                document.querySelector('.station-board').style.boxShadow = 'none';
+            }, 1000);
+        };
+    </script>
+</body>
+</html>

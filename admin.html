@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Railway Control Center</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <header style="text-align: left; display: flex; justify-content: space-between; align-items: center;">
+            <div>
+                <h1>CONTROL CENTER</h1>
+                <p class="subtitle">Broadcast live updates to station display</p>
+            </div>
+            <div class="live-badge"><div class="dot"></div> SERVER ONLINE</div>
+        </header>
+
+        <div class="card">
+            <div class="control-grid">
+                <div class="input-group">
+                    <label>Station Platform</label>
+                    <select id="platform">
+                        <option>Platform 01</option>
+                        <option>Platform 02</option>
+                        <option>Platform 03</option>
+                        <option>Main Concourse</option>
+                        <option>Global Broadcast</option>
+                    </select>
+                </div>
+                <div class="input-group">
+                    <label>Message Type</label>
+                    <select id="type" onchange="updatePreset()">
+                        <option value="custom">Custom Message</option>
+                        <option value="Train arriving at [PLATFORM] shortly.">Arrival Announcement</option>
+                        <option value="Train for London delayed by 15 mins.">Delay Update</option>
+                        <option value="Please stay behind the yellow line.">Safety Advisory</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="input-group">
+                <label>Announcement Message</label>
+                <textarea id="message" rows="4" placeholder="Enter message to broadcast..."></textarea>
+            </div>
+
+            <div style="display: flex; justify-content: flex-end; gap: 1rem;">
+                <button class="btn" style="background: rgba(255,255,255,0.05); color: #fff;" onclick="clearMsg()">Clear</button>
+                <button class="btn" onclick="broadcast()">
+                    🚀 BROADCAST MESSAGE
+                </button>
+            </div>
+        </div>
+
+        <div id="status-box" style="margin-top: 1.5rem; padding: 1rem; border-radius: 0.75rem; display: none;"></div>
+    </div>
+
+    <script>
+        function updatePreset() {
+            const select = document.getElementById('type');
+            const textarea = document.getElementById('message');
+            if (select.value !== 'custom') {
+                textarea.value = select.value.replace('[PLATFORM]', document.getElementById('platform').value);
+            }
+        }
+
+        function clearMsg() {
+            document.getElementById('message').value = '';
+        }
+
+        async function broadcast() {
+            const platform = document.getElementById('platform').value;
+            const message = document.getElementById('message').value;
+            const statusBox = document.getElementById('status-box');
+
+            if (!message) return alert('Please enter a message');
+
+            const payload = JSON.stringify({ platform, message, timestamp: new Date().toLocaleTimeString() });
+
+            try {
+                const response = await fetch('/api/broadcast', {
+                    method: 'POST',
+                    body: payload
+                });
+
+                if (response.ok) {
+                    statusBox.style.display = 'block';
+                    statusBox.style.background = 'rgba(0, 230, 118, 0.1)';
+                    statusBox.style.color = '#00e676';
+                    statusBox.innerText = '✓ Announcement sent successfully!';
+                    setTimeout(() => statusBox.style.display = 'none', 3000);
+                }
+            } catch (err) {
+                alert('Connection failed. Is the server running?');
+            }
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Railway Messaging System</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container" style="display: flex; flex-direction: column; justify-content: center; min-height: 100vh;">
+        <header>
+            <h1>RAILWAY MESSAGING</h1>
+            <p class="subtitle">Select your portal to continue</p>
+        </header>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem;">
+            <a href="/admin" style="text-decoration: none;">
+                <div class="card" style="text-align: center; cursor: pointer;">
+                    <div style="font-size: 3rem; margin-bottom: 1rem;">📡</div>
+                    <h2 style="color: var(--accent-color); margin-bottom: 1rem;">Control Center</h2>
+                    <p style="color: var(--text-secondary);">Manage station broadcasts and platform updates.</p>
+                </div>
+            </a>
+
+            <a href="/client" style="text-decoration: none;">
+                <div class="card" style="text-align: center; cursor: pointer;">
+                    <div style="font-size: 3rem; margin-bottom: 1rem;">📺</div>
+                    <h2 style="color: var(--accent-color); margin-bottom: 1rem;">Station Display</h2>
+                    <p style="color: var(--text-secondary);">View live arrival and departure announcements.</p>
+                </div>
+            </a>
+        </div>
+    </div>
+</body>
+</html>
